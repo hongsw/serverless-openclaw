@@ -1,0 +1,95 @@
+# Railway Multi-Service Configuration
+# Serverless OpenClaw - Gateway API + OpenClaw Container
+# Deploy with: railway up
+
+[build]
+builder = "nixpacks"
+
+# ============================================================================
+# Service 1: Gateway API
+# Consolidates 6 AWS Lambda handlers into Express + WebSocket server
+# Always-on for WebSocket connections and REST API
+# ============================================================================
+[[services]]
+name = "gateway-api"
+source = "packages/gateway"
+
+[services.env]
+PORT = "3000"
+NODE_ENV = "production"
+DATABASE_URL = { reference = "DATABASE_URL" }
+FIREBASE_PROJECT_ID = { reference = "FIREBASE_PROJECT_ID" }
+FIREBASE_SERVICE_ACCOUNT_KEY = { reference = "FIREBASE_SERVICE_ACCOUNT_KEY" }
+TELEGRAM_BOT_TOKEN = { reference = "TELEGRAM_BOT_TOKEN" }
+TELEGRAM_SECRET_TOKEN = { reference = "TELEGRAM_SECRET_TOKEN" }
+OPENCLAW_CONTAINER_URL = "http://${{openclaw-container.RAILWAY_PRIVATE_DOMAIN}}:8080"
+BRIDGE_AUTH_TOKEN = { reference = "BRIDGE_AUTH_TOKEN" }
+
+[services.scaling]
+autoscaling = false
+minInstances = 1  # Always-on for WebSocket
+maxInstances = 1
+
+[services.resources]
+cpu = 0.25  # 250m CPU
+memory = 256  # 256 MB RAM
+
+[services.healthcheck]
+path = "/health"
+interval = 30
+timeout = 10
+
+# ============================================================================
+# Service 2: OpenClaw Container
+# Bridge server + OpenClaw Gateway (JSON-RPC over WebSocket)
+# Auto-sleep enabled to save costs when inactive
+# ============================================================================
+[[services]]
+name = "openclaw-container"
+source = "packages/container"
+
+[services.volumes]
+workspace = "/data/workspace"  # Persistent volume for OpenClaw data
+
+[services.env]
+PORT = "8080"
+DATABASE_URL = { reference = "DATABASE_URL" }
+BRIDGE_AUTH_TOKEN = { reference = "BRIDGE_AUTH_TOKEN" }
+OPENCLAW_GATEWAY_TOKEN = { reference = "OPENCLAW_GATEWAY_TOKEN" }
+ANTHROPIC_API_KEY = { reference = "ANTHROPIC_API_KEY" }
+GATEWAY_CALLBACK_URL = "https://${{gateway-api.RAILWAY_PUBLIC_DOMAIN}}"
+FIREBASE_PROJECT_ID = { reference = "FIREBASE_PROJECT_ID" }
+
+[services.scaling]
+autoscaling = false
+minInstances = 0  # Auto-sleep when inactive
+maxInstances = 1
+
+[services.autoSleep]
+enabled = true
+inactivityTimeout = 300  # 5 minutes of inactivity
+
+[services.resources]
+cpu = 0.5  # 500m CPU
+memory = 512  # 512 MB RAM
+
+[services.healthcheck]
+path = "/health"
+interval = 30
+timeout = 10
+
+# ============================================================================
+# PostgreSQL Database
+# Replaces 5 DynamoDB tables
+# Railway managed PostgreSQL with automatic backups
+# ============================================================================
+[[services]]
+name = "postgres"
+type = "postgresql"
+
+[services.config]
+plan = "starter"  # Free tier: 512MB RAM, 1GB storage
+
+# Auto-exposed environment variables:
+# - DATABASE_URL (connection string)
+# - PGHOST, PGPORT, PGUSER, PGPASSWORD, PGDATABASE
