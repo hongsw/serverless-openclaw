@@ -6,7 +6,9 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "dev": "tsx src/server.ts",
+    "start": "node dist/server.js"
   },
   "dependencies": {
     "@aws-sdk/client-apigatewaymanagementapi": "^3.700.0",
@@ -15,7 +17,8 @@
     "@aws-sdk/client-ecs": "^3.700.0",
     "@aws-sdk/lib-dynamodb": "^3.700.0",
     "@serverless-openclaw/shared": "*",
-    "aws-jwt-verify": "^5.1.1"
+    "aws-jwt-verify": "^5.1.1",
+    "firebase-admin": "^13.6.1"
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.145"
