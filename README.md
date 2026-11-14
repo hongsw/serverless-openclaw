@@ -17,6 +17,15 @@ An open-source project that runs [OpenClaw](https://github.com/openclaw/openclaw
 
 Inspired by the architecture of [Cloudflare MoltWorker](https://github.com/cloudflare/moltworker), this project delivers an independent serverless solution optimized for the AWS ecosystem.
 
+## Architecture
+
+<img src="docs/architecture.png" width="620" alt="System architecture">
+
+The system layout and data flow on one page.
+The diagram is editable in [this Excalidraw board](https://app.excalidraw.com/s/71iHvWeZdL/k7eESaVWKf).
+
+---
+
 ## Key Features
 
 - **Serverless On-demand Execution**: Minimizes cost (~$1/month) by running containers only when requested, powered by ECS Fargate Spot
